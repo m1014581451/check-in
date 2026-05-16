@@ -1,0 +1,61 @@
+<view class="container">
+  <!-- 顶部搜索与分类 -->
+  <view class="header-section">
+    <view class="search-box">
+      <text class="icon">🔍</text>
+      <input class="search-input" placeholder="搜索感兴趣的挑战或达人" confirm-type="search" />
+    </view>
+    <scroll-view class="category-scroll" scroll-x="true" show-scrollbar="{{false}}">
+      <view class="cat-item {{currentCat === item.id ? 'active' : ''}}" wx:for="{{categories}}" wx:key="id" bindtap="switchCategory" data-id="{{item.id}}">
+        {{item.name}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 挑战列表 -->
+  <view class="feed-list">
+    <block wx:for="{{projects}}" wx:key="id">
+      <view class="feed-card card" bindtap="navigateToProjectDetail" data-id="{{item.id}}">
+        <!-- 挑战封面图 -->
+        <image class="feed-img cover" src="{{item.coverImage}}" mode="aspectFill"></image>
+        
+        <!-- 挑战信息 -->
+        <view class="project-info">
+          <view class="feed-header">
+            <view class="project-name">{{item.title}}</view>
+            <view class="project-tag">
+              <text class="tag-icon">🎯</text>
+              <text>{{item.participants}}人参与</text>
+            </view>
+          </view>
+          <view class="category-badge">
+            <text>{{item.categoryName}}</text>
+          </view>
+          <text class="feed-text">{{item.description}}</text>
+          
+          <view class="project-stats">
+            <text class="time">累计打卡 {{item.totalCheckins}} 次</text>
+            <text class="last-activity">{{item.lastActivity}}</text>
+          </view>
+        </view>
+
+        <!-- 底部互动栏 -->
+        <view class="feed-footer">
+          <view class="action-btn {{item.isLiked ? 'liked' : ''}}" catchtap="toggleProjectLike" data-id="{{item.id}}">
+            <text class="icon">{{item.isLiked ? '❤️' : '🤍'}}</text>
+            <text class="count">{{item.likeCount}}</text>
+          </view>
+
+          <view class="action-btn" catchtap="navigateToProjectDetail" data-id="{{item.id}}">
+            <text class="icon">👁️</text>
+            <text class="count">查看</text>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view class="loading-tip">
+      <text wx:if="{{loading}}">加载中...</text>
+      <text wx:else>— 没有更多了 —</text>
+    </view>
+  </view>
+</view>

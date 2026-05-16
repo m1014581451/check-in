@@ -1,0 +1,94 @@
+<!-- pages/profile/overview/overview.wxml -->
+<view class="container">
+  <!-- 用户头像和昵称 -->
+  <view class="user-header">
+    <image class="avatar" src="/images/default_avatar.png"></image>
+    <view class="user-info">
+      <text class="nickname">小熊</text>
+      <text class="level">挑战达人</text>
+    </view>
+  </view>
+
+  <!-- 总体成就卡片 -->
+  <view class="card achievement-card">
+    <text class="card-title">🎯 总体成就</text>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-value">{{ summaryStats.currentStreak }}</text>
+        <text class="stat-label">连续打卡</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ summaryStats.totalChallenges }}</text>
+        <text class="stat-label">总挑战数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ summaryStats.totalCheckins }}</text>
+        <text class="stat-label">总完成次数</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{ summaryStats.avgDailyCheckins.toFixed(1) }}</text>
+        <text class="stat-label">平均每日</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成长趋势卡片 -->
+  <view class="card trend-card">
+    <text class="card-title">📈 成长趋势</text>
+    <view class="trend-chart-container">
+      <!-- 使用 ec-canvas 组件 -->
+      <ec-canvas id="trendChartCanvas" canvas-id="trendChartCanvas" class="trend-canvas" ec="{{ ecTrend }}"></ec-canvas>
+    </view>
+    <view class="trend-insight">
+      <text class="insight-text">{{ insight.trendText }}</text>
+    </view>
+  </view>
+
+  <!-- 高光时刻卡片 -->
+  <view class="card highlight-card">
+    <text class="card-title">💡 我的高光时刻</text>
+    <view class="highlight-item">
+      <text class="highlight-prefix">最长连续打卡:</text>
+      <text class="highlight-value">{{ highlights.longestStreak.count }}天</text>
+      <text class="highlight-suffix">({{ highlights.longestStreak.period }})</text>
+    </view>
+    <view class="highlight-item">
+      <text class="highlight-prefix">单日最高打卡:</text>
+      <text class="highlight-value">{{ highlights.highestSingleDay.count }}次</text>
+      <text class="highlight-suffix">({{ highlights.highestSingleDay.date }})</text>
+    </view>
+    <view class="highlight-item">
+      <text class="highlight-prefix">增长最快挑战:</text>
+      <text class="highlight-value">{{ highlights.fastestGrowing.challengeName }}</text>
+      <text class="highlight-suffix">({{ highlights.fastestGrowing.growthRate }}%)</text>
+    </view>
+  </view>
+
+  <!-- 挑战分布卡片 -->
+  <view class="card distribution-card">
+    <text class="card-title">🧩 挑战分布</text>
+    <view class="distribution-chart-container">
+      <!-- 使用 ec-canvas 组件 -->
+      <ec-canvas id="distributionChartCanvas" canvas-id="distributionChartCanvas" class="distribution-canvas" ec="{{ ecDistribution }}"></ec-canvas>
+    </view>
+  </view>
+
+  <!-- 深度洞察卡片 -->
+  <view class="card insight-card">
+    <text class="card-title">🔍 深度洞察</text>
+    <view class="insight-item">
+      <text class="insight-text">您最活跃的时间段: {{ insights.mostActiveTime }}</text>
+    </view>
+    <view class="insight-item">
+      <text class="insight-text">您最容易放弃的挑战: {{ insights.easiestToAbandon }}</text>
+    </view>
+    <view class="insight-item">
+      <text class="insight-text">建议: {{ insights.suggestion }}</text>
+    </view>
+  </view>
+
+  <!-- 查看全部报告按钮 -->
+  <view class="full-report-btn-container">
+    <button class="full-report-btn" bindtap="goToFullReport">查看全部报告</button>
+  </view>
+</view>

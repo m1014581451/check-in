@@ -1,0 +1,311 @@
+/* pages/projectDetail/projectDetail.wxss */
+page {
+  background-color: #f8f9fa; /* 更柔和的背景色 */
+}
+
+.container {
+  padding-bottom: 140rpx; /* 为底部操作栏留出空间 */
+}
+
+/* --- 项目封面区 --- */
+.project-banner {
+  position: relative;
+  height: 400rpx; /* 增加高度 */
+  overflow: hidden;
+  border-bottom-left-radius: 40rpx; /* 带弧度的边缘 */
+  border-bottom-right-radius: 40rpx;
+  box-shadow: 0 10rpx 20rpx rgba(0, 0, 0, 0.1); /* 添加阴影 */
+}
+
+.banner-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7)); /* 更自然的渐变 */
+  color: white;
+  padding: 100rpx 40rpx 40rpx 40rpx;
+  box-sizing: border-box;
+}
+
+.project-title {
+  font-size: 42rpx; /* 更大更粗的标题 */
+  font-weight: 700;
+  display: block;
+  margin-bottom: 10rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5); /* 文字阴影增强可读性 */
+}
+
+.project-subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+  display: block;
+  margin-bottom: 30rpx;
+  line-height: 1.5;
+}
+
+.project-meta {
+  display: flex;
+  justify-content: space-around;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.meta-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.meta-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* --- 主操作按钮区 --- */
+.main-action-container {
+  padding: 30rpx 40rpx 20rpx 40rpx;
+  background-color: #f8f9fa;
+}
+
+.main-action-btn {
+  width: 100%;
+  height: 80rpx;
+  border-radius: 40rpx; /* 圆角按钮 */
+  border: none;
+  font-size: 32rpx;
+  font-weight: 500;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease; /* 添加过渡动画 */
+  box-shadow: 0 4rpx 12rpx rgba(0, 122, 255, 0.3); /* 默认按钮阴影 */
+}
+
+.main-action-btn.btn-join {
+  background: linear-gradient(to right, #007AFF, #5856D6); /* 渐变色背景 */
+}
+
+.main-action-btn.btn-exit {
+  background: linear-gradient(to right, #FF3B30, #FF9500);
+  box-shadow: 0 4rpx 12rpx rgba(255, 59, 48, 0.3); /* 退出按钮阴影 */
+}
+
+.main-action-btn:active {
+  transform: scale(0.95); /* 按下时缩小效果 */
+}
+
+/* --- 通用内容区样式 --- */
+.section {
+  background-color: white;
+  margin: 20rpx 30rpx 0 30rpx;
+  border-radius: 16rpx; /* 更大的圆角 */
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05); /* 更柔和的阴影 */
+  box-sizing: border-box;
+}
+
+.section-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-bottom: 25rpx;
+  display: block;
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -10rpx;
+  width: 60rpx;
+  height: 4rpx;
+  background: linear-gradient(to right, #007AFF, #5856D6);
+  border-radius: 2rpx;
+}
+
+/* --- 项目活跃度区 --- */
+.activity-content {
+  padding: 20rpx 0;
+}
+
+.activity-highlight {
+  font-size: 28rpx;
+  color: #5a5a5c;
+  margin-bottom: 10rpx;
+}
+
+.highlight-number {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #007AFF;
+}
+
+.activity-message {
+  font-size: 26rpx;
+  color: #8e8e93;
+  font-style: italic;
+}
+
+/* --- 排行榜区 --- */
+.leaderboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx; /* 使用gap控制间距 */
+}
+
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  padding: 15rpx 0;
+  border-radius: 10rpx;
+  transition: background-color 0.2s;
+}
+
+.leaderboard-item:active {
+  background-color: #f2f2f7;
+}
+
+.rank-badge {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%; /* 圆形徽章 */
+  background-color: #e5e5ea;
+  margin-right: 20rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #8e8e93;
+}
+
+.rank-badge.top-rank {
+  background: linear-gradient(135deg, #FFD700, #FFA500); /* 金银铜牌渐变 */
+  color: #1d1d1f;
+  font-weight: 700;
+}
+
+.user-info {
+  flex: 1;
+}
+
+.username {
+  font-size: 28rpx;
+  color: #1d1d1f;
+  font-weight: 500;
+}
+
+.achievement {
+  font-size: 26rpx;
+  color: #007AFF;
+  font-weight: 500;
+}
+
+/* --- 底部操作栏 --- */
+.footer-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: white;
+  display: flex;
+  border-top: 1rpx solid #e0e0e0;
+  padding: 15rpx 0 25rpx 0; /* 增加底部内边距，适配全面屏安全区 */
+  box-sizing: border-box;
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.05);
+  /* 增加 safe-area-inset-bottom 适配 iPhone X 及以上机型 */
+  padding-bottom: constant(safe-area-inset-bottom); 
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.footer-btn {
+  flex: 1;
+  /* 移除固定高度，让内容自然撑开，或者稍微调大 */
+  min-height: 80rpx; 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-btn::after {
+  border: none;
+}
+
+.btn-icon {
+  /* 关键修改：增大图标字体，使其更清晰 */
+  font-size: 48rpx; 
+  margin-bottom: 6rpx;
+  line-height: 1; /* 防止行高影响布局 */
+  /* 强制彩色渲染 (部分系统有效) */
+  color: #007AFF; 
+}
+
+/* 点赞按钮特殊样式 */
+.footer-btn.liked .btn-icon {
+  animation: heartBeat 0.3s ease-in-out;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+/* 提醒按钮激活样式 */
+.footer-btn.remind-active {
+  background-color: #fff3e0;
+  border-color: #ff9800;
+}
+
+.footer-btn.remind-active .btn-icon {
+  animation: bellRing 0.5s ease-in-out;
+}
+
+@keyframes bellRing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(15deg); }
+  75% { transform: rotate(-15deg); }
+}
+
+.btn-text {
+  /* 关键修改：增大文字字体 */
+  font-size: 28rpx;
+  color: #636366;
+  font-weight: 500;
+}
+
+.footer-btn:active {
+  background-color: #f2f2f7;
+  border-radius: 8rpx; /* 点击时增加一点圆角反馈 */
+}
+
+.description-content {
+  padding: 20rpx 0;
+  background-color: #ffffff;
+  border-radius: 12rpx;
+  margin-top: 20rpx;
+}
+
+.description-text {
+  font-size: 28rpx;
+  line-height: 1.6;
+  color: #666;
+  padding: 0 20rpx;
+}

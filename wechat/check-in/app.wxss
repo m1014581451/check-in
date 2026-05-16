@@ -1,0 +1,36 @@
+/* app.wxss */
+page {
+  background-color: #F5F7FA;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Segoe UI, Arial, Roboto, 'PingFang SC', 'miui', 'Hiragino Sans GB', 'Microsoft Yahei', sans-serif;
+  color: #333;
+  box-sizing: border-box;
+}
+
+/* 通用变量 */
+.primary-yellow {
+  color: #FFC107;
+}
+.bg-primary-yellow {
+  background-color: #FFC107;
+}
+
+/* 通用卡片 */
+.card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+
+/* 按钮通用 */
+.btn-check {
+  background-color: #FFC107;
+  color: #fff;
+  border: none;
+  border-radius: 50rpx;
+  font-weight: bold;
+}
+.btn-check:active {
+  opacity: 0.8;
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.checkin.mapper.CheckinRemindMapper">
+
+    <select id="selectByUserId" resultType="org.example.checkin.model.entity.CheckinRemind">
+        SELECT *
+        FROM checkin_remind
+        WHERE user_id = #{userId}
+        AND deleted_at IS NULL
+        ORDER BY remind_time ASC
+    </select>
+
+    <select id="selectByRemindTime" resultType="org.example.checkin.model.entity.CheckinRemind">
+        SELECT *
+        FROM checkin_remind
+        WHERE remind_time = #{remindTime}
+        AND enabled = 1
+        AND deleted_at IS NULL
+    </select>
+
+    <select id="selectByUserAndProject" resultType="org.example.checkin.model.entity.CheckinRemind">
+        SELECT *
+        FROM checkin_remind
+        WHERE user_id = #{userId}
+        AND project_id = #{projectId}
+        AND deleted_at IS NULL
+        LIMIT 1
+    </select>
+
+    <select id="countWeekCheckins" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT checkin_date)
+        FROM checkin_record
+        WHERE user_id = #{userId}
+          AND project_id = #{projectId}
+          AND checkin_date BETWEEN #{weekStart} AND #{weekEnd}
+          AND status = 1
+          AND deleted_at IS NULL
+    </select>
+
+</mapper>

@@ -1,0 +1,105 @@
+<!-- pages/project/create/create.wxml -->
+<view class="container">
+  <form bindsubmit="onSubmit">
+    <!-- 挑战名称 -->
+    <view class="form-section">
+      <view class="form-label required">挑战名称 *</view>
+      <input 
+        class="form-input" 
+        name="projectName" 
+        placeholder="例如：每日读书、早起挑战" 
+        maxlength="20"
+        value="{{ formData.title }}"
+        bindinput="onTitleInput"
+      />
+      <view class="form-hint">最多20个字符</view>
+    </view>
+
+    <!-- 挑战描述 -->
+    <view class="form-section">
+      <view class="form-label">挑战描述</view>
+      <textarea 
+        class="form-textarea" 
+        name="projectDesc" 
+        placeholder="介绍一下挑战内容和目标，吸引更多人加入" 
+        maxlength="100"
+        value="{{ formData.description }}"
+        bindinput="onDescInput"
+        auto-height
+      ></textarea>
+      <view class="form-hint">最多100个字符</view>
+    </view>
+
+    <!-- 挑战封面 -->
+    <view class="form-section">
+      <view class="form-label">挑战封面 (可选)</view>
+      <view class="cover-upload-area" bindtap="chooseCoverImage">
+        <view wx:if="{{ !formData.coverUrl }}" class="upload-placeholder">
+          <text class="upload-icon">+</text>
+          <text class="upload-text">上传封面图片</text>
+        </view>
+        <image 
+          wx:else 
+          class="cover-preview" 
+          src="{{ formData.coverUrl }}"
+          mode="aspectFill"
+        ></image>
+      </view>
+    </view>
+
+    <!-- 挑战分类 -->
+    <view class="form-section">
+      <view class="form-label required">分类 *</view>
+      <view class="category-grid">
+        <view
+          wx:for="{{ categories }}"
+          wx:key="id"
+          class="category-item {{ formData.category === item.id ? 'active' : '' }}"
+          bindtap="onCategoryChange"
+          data-id="{{ item.id }}"
+        >
+          <text class="category-icon">{{ item.icon }}</text>
+          <text class="category-name">{{ item.name }}</text>
+        </view>
+      </view>
+    </view>
+
+<view class="form-section">
+  <view class="form-label required">打卡规则 *</view>
+  
+  <!-- 频率选择 -->
+  <view class="rule-row">
+    <text class="rule-label">频率:</text>
+    <picker class="rule-picker" mode="selector" range="{{ frequencyOptions }}" value="{{ formData.frequencyIndex }}" bindchange="onFrequencyChange">
+      <view class="picker-display">{{ frequencyOptions[formData.frequencyIndex] }}</view>
+    </picker>
+  </view>
+
+  <!-- 每周N次选择器 (仅当频率为“每周”时显示) -->
+  <view wx:if="{{ formData.frequencyIndex === 1 }}" class="rule-row"> <!-- 假设“每周”是第二个选项，索引为1 -->
+    <text class="rule-label">次数:</text>
+    <picker class="rule-picker" mode="selector" range="{{ weeklyTimesOptions }}" value="{{ formData.weeklyTimesIndex }}" bindchange="onWeeklyTimesChange">
+      <view class="picker-display">{{ weeklyTimesOptions[formData.weeklyTimesIndex] }}次</view>
+    </picker>
+  </view>
+</view>
+
+    <!-- 挑战可见性 -->
+    <view class="form-section">
+      <view class="form-label">挑战可见性</view>
+      <radio-group class="visibility-options" bindchange="onVisibilityChange">
+        <label class="visibility-item">
+          <radio value="public" checked="{{ formData.isPublic === 1 }}" color="#007AFF" />
+          <text>公开 (任何人都能在广场看到并加入)</text>
+        </label>
+        <label class="visibility-item">
+          <radio value="private" checked="{{ formData.isPublic === 0 }}" color="#007AFF" />
+          <text>私密 (仅限邀请，暂未开放)</text>
+        </label>
+      </radio-group>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button class="submit-btn" form-type="submit" disabled="{{ !canSubmit }}">发布挑战</button>
+  </form>
+</view>

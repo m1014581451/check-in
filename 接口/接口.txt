@@ -1,0 +1,154 @@
+graph TD
+    A[🏠 首页 index] -->|点击项目| D[📝 项目详情 projectDetail]
+    A -->|新建项目| E[➕ 创建项目 create]
+    
+    B[📅 日历 calendar] -->|点击项目| D
+    B -->|切换月份| B
+    
+    C[🌐 广场 square] -->|点击项目| D
+    
+    F[👤 我的 mine] -->|我的项目| G[📋 我的项目 myProjects]
+    F -->|数据统计| H[📊 统计概览 overview]
+    F -->|打卡日历| B
+    
+    G -->|点击项目| D
+    G -->|新建项目| E
+    G -->|编辑项目| D
+    
+    D -->|创建人点击统计| H
+    D -->|加入/退出| D
+    
+    E -->|创建成功| G
+
+
+
+1️⃣ 🏠 首页 (pages/index/index)
+定位： 每日打卡入口
+核心功能：
+✅ 显示今日需要打卡的项目列表
+✅ 一键执行打卡（习惯型/数值型）
+✅ 显示打卡进度条
+✅ 跳转到项目详情
+✅ 跳转到创建项目页面
+关联页面：
+→ projectDetail - 点击项目卡片查看详情
+→ create - 点击"新建项目"按钮
+后端接口：
+GET /api/checkin/project/today - 今日打卡项目
+POST /api/checkin/record/do - 执行打卡
+
+2️⃣ 📅 日历 (pages/calendar/calendar)
+定位： 历史打卡记录查看
+核心功能：
+✅ 月历视图展示打卡热力图
+✅ 切换月份查看历史记录
+✅ 筛选特定项目的打卡记录
+✅ 点击日期查看当天打卡详情
+✅ 显示月度统计（连续天数、完成天数、完成率）
+✅ 环形进度条可视化
+关联页面：
+→ projectDetail - 点击某个项目查看详情
+后端接口：
+GET /api/checkin/project/my-list - 用户参与的项目列表
+GET /api/checkin/record/month-heatmap - 月度热力图数据
+GET /api/checkin/record/day-detail - 某日打卡详情
+GET /api/checkin/record/month-summary - 月度统计
+
+3️⃣ 🌐 广场 (pages/square/square)
+定位： 发现公开挑战项目
+核心功能：
+✅ 浏览公开的打卡项目
+✅ 按分类筛选（运动/学习/生活/艺术）
+✅ 下拉刷新、上拉加载更多
+✅ 显示项目参与人数
+✅ 跳转到项目详情
+⏸️ 点赞功能（暂未实现）
+关联页面：
+→ projectDetail - 点击项目卡片查看详情
+后端接口：
+GET /api/checkin/project/public - 广场公开项目列表
+
+4️⃣ 👤 我的 (pages/mine/mine)
+定位： 个人中心
+核心功能：
+✅ 显示用户基本信息（头像、昵称）
+✅ 显示统计数据（总天数、最长连续、项目数）
+✅ 勋章墙展示
+✅ 快捷入口导航
+关联页面：
+→ myProjects - 点击"我的项目"
+→ overview - 点击"数据统计"
+→ calendar - 点击"打卡日历"
+后端接口：
+GET /api/users/stats - 用户统计数据
+
+5️⃣ ➕ 创建项目 (pages/create/create)
+定位： 创建新的打卡挑战
+核心功能：
+✅ 填写项目信息（标题、描述、分类）
+✅ 选择图标和颜色主题
+✅ 设置打卡规则（习惯型/数值型）
+✅ 设置目标值和单位
+✅ 设置开始/结束日期
+✅ 是否公开到广场
+关联页面：
+← 从 index 或 myProjects 进入
+→ 创建成功后返回上一页
+后端接口：
+POST /api/checkin/project - 创建项目
+
+6️⃣ 📋 我的项目 (pages/myProjects/myProjects)
+定位： 管理我创建和参与的项目
+核心功能：
+✅ 显示我创建的项目
+✅ 显示我参与的项目
+✅ 切换标签页（全部/我创建的/我参与的）
+✅ 显示项目状态（进行中/已暂停/已结束）
+✅ 显示今日打卡进度
+✅ 编辑/删除/暂停项目（仅创建人）
+✅ 退出项目（仅参与者）
+关联页面：
+→ projectDetail - 点击项目查看详情
+→ create - 点击"新建项目"
+← 从 mine 进入
+后端接口：
+POST /api/checkin/project/my - 我的项目列表
+POST /api/checkin/project/edit - 编辑项目
+POST /api/checkin/project/pause - 暂停/恢复项目
+POST /api/checkin/project/delete - 删除项目
+POST /api/checkin/project/quit - 退出项目
+
+7️⃣ 📊 统计概览 (pages/overview/overview)
+定位： 数据分析与趋势图表
+核心功能：
+✅ 总体统计卡片（总天数、项目数等）
+✅ 打卡趋势折线图（ECharts）
+✅ 类型分布饼图
+✅ 高光时刻展示
+✅ 月度对比分析
+关联页面：
+← 从 mine 进入
+后端接口：
+❌ /api/checkin/statistics/summary - 统计概览（待实现）
+❌ /api/checkin/statistics/trend - 趋势数据（待实现）
+❌ /api/checkin/statistics/distribution - 类型分布（待实现）
+❌ /api/checkin/statistics/highlights - 高光时刻（待实现）
+
+8️⃣ 📝 项目详情 (pages/projectDetail/projectDetail)
+定位： 项目的详细信息页
+核心功能：
+✅ 显示项目封面、标题、描述
+✅ 显示项目统计数据（总打卡次数、参与人数）
+✅ 显示排行榜（Top 10）
+✅ 显示今日活跃度
+✅ 分享功能
+✅ 根据角色显示不同操作按钮
+角色区分： | 角色 | 显示按钮 | |------|---------| | 创建人 | 【去打卡】【编辑】【统计】 | | 已加入用户 | 【去打卡】【退出】 | | 未加入用户 | 【加入挑战】 |
+关联页面：
+← 从 index、calendar、square、myProjects 进入
+→ overview - 点击查看统计（创建人）
+后端接口：
+GET /api/checkin/project/{id} - 项目详情
+GET /api/checkin/project/{id}/leaderboard - 排行榜
+POST /api/checkin/project/join - 加入项目
+POST /api/checkin/project/quit - 退出项目

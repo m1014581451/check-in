@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "个人数据总览",
+  "usingComponents": {
+    "ec-canvas": "/miniprogram_npm/ec-canvas/ec-canvas"
+  }
+}

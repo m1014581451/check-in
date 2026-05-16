@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.checkin.mapper.CheckinRecordMapper">
+
+    <!--
+      查询今日是否已打卡
+      优化点：同时支持 checkin_date (推荐) 和 checkin_time (兼容) 判断
+    -->
+    <select id="countTodayCheckin" resultType="java.lang.Integer">
+        SELECT COUNT(1)
+        FROM checkin_record
+        WHERE user_id = #{userId}
+        AND project_id = #{projectId}
+        AND status = 1
+        AND deleted_at IS NULL
+        AND checkin_date = #{todayDate}
+        <if test="todayStart != null and todayEnd != null">
+            OR (checkin_time BETWEEN #{todayStart} AND #{todayEnd})
+        </if>
+    </select>
+
+    <!--
+      统计用户累计打卡天数 (去重)
+      注意：使用 checkin_date 字段统计，确保同一天多次打卡只算 1 天
+    -->
+    <select id="countDistinctCheckDays" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT checkin_date)
+        FROM checkin_record
+        WHERE user_id = #{userId}
+          AND deleted_at IS NULL
+          AND status = 1
+          AND checkin_date IS NOT NULL
+    </select>
+
+    <!--
+      统计我的项目总数 (自己创建 + 参与他人)
+      逻辑保持不变，确保关联表状态正常
+    -->
+    <select id="countMyProjects" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT p.id)
+        FROM checkin_project p
+                 LEFT JOIN project_participant up
+                           ON p.id = up.project_id
+                               AND up.user_id = #{userId}
+                               AND up.status = 1
+                               AND up.deleted_at IS NULL
+        WHERE p.deleted_at IS NULL
+          AND p.status = 1
+          AND (
+            p.creator_id = #{userId}
+                OR up.id IS NOT NULL
+            )
+    </select>
+
+    <!--
+      【新增】查询月度打卡热力图数据
+      用途：日历页面的热力图展示
+      返回：每个日期的打卡次数，前端根据次数映射为不同等级颜色
+    -->
+    <select id="selectMonthHeatmap" resultType="java.util.HashMap">
+        SELECT
+            DATE_FORMAT(checkin_date, '%Y-%m-%d') AS date,
+            COUNT(*) AS count
+        FROM checkin_record
+        WHERE user_id = #{userId}
+          AND YEAR(checkin_date) = #{year}
+          AND MONTH(checkin_date) = #{month}
+          AND status = 1
+          AND deleted_at IS NULL
+          AND checkin_date IS NOT NULL
+        <if test="projectId != null">
+          AND project_id = #{projectId}
+        </if>
+        GROUP BY checkin_date
+        ORDER BY checkin_date ASC
+    </select>
+
+    <!--
+      【新增】查询月度完成天数
+      用途：日历页面的完成天数统计
+    -->
+    <select id="countMonthCompletedDays" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT checkin_date)
+        FROM checkin_record
+        WHERE user_id = #{userId}
+          AND YEAR(checkin_date) = #{year}
+          AND MONTH(checkin_date) = #{month}
+          AND status = 1
+          AND deleted_at IS NULL
+          AND checkin_date IS NOT NULL
+        <if test="projectId != null">
+          AND project_id = #{projectId}
+        </if>
+    </select>
+
+    <!--
+      【新增】查询用户最近的打卡日期列表（用于计算连续天数）
+      用途：Java层计算连续打卡天数
+    -->
+    <select id="selectRecentCheckinDates" resultType="java.time.LocalDate">
+        SELECT DISTINCT checkin_date
+        FROM checkin_record
+        WHERE user_id = #{userId}
+          AND status = 1
+          AND deleted_at IS NULL
+          AND checkin_date IS NOT NULL
+        <if test="projectId != null">
+          AND project_id = #{projectId}
+        </if>
+        ORDER BY checkin_date DESC
+        LIMIT 60
+    </select>
+
+</mapper>

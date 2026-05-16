@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.checkin.mapper.CheckinProjectMapper">
+
+    <!--
+      查询今日打卡项目
+      对应 VO: TodayCheckinProjectVO
+      新增字段映射: iconKey, colorKey, frequency, weeklyTimes, description, currentStreak
+    -->
+    <select id="selectTodayCheckinProjects" resultType="org.example.checkin.model.vo.TodayCheckinProjectVO">
+        SELECT
+            p.id,
+            p.uuid,
+            p.title,
+            p.description,
+            p.icon_key AS iconKey,
+            p.color_key AS colorKey,
+            p.category,
+            p.frequency,
+            p.weekly_times AS weeklyTimes,
+
+            -- ✅ 从 participant 表获取个人连续天数
+            IF(pp.current_streak IS NOT NULL, pp.current_streak, 0) AS currentStreak,
+            p.total_checkins AS totalCheckins,
+
+            -- 今日打卡记录信息
+            IF(rc.checkin_time IS NOT NULL, 1, 0) AS isCheckedToday,
+            rc.checkin_time AS checkedTime,
+            rc.checkin_value AS checkedValue,
+            rc.remark AS checkedRemark,
+
+            -- ✅ 简化：是否已完成（打卡了就是100%）
+            IF(rc.checkin_time IS NOT NULL, 1, 0) AS completed
+
+        FROM checkin_project p
+
+        LEFT JOIN (
+            SELECT
+                r.project_id,
+                r.checkin_time,
+                r.checkin_value,
+                r.remark
+            FROM checkin_record r
+            WHERE r.user_id = #{userId}
+              AND r.checkin_time BETWEEN #{todayStart} AND #{todayEnd}
+              AND r.status = 1
+              AND r.deleted_at IS NULL
+        ) rc ON p.id = rc.project_id
+
+        -- ✅ 关联参与表以获取个人统计数据
+        LEFT JOIN project_participant pp
+            ON p.id = pp.project_id
+            AND pp.user_id = #{userId}
+            AND pp.status = 1
+            AND pp.deleted_at IS NULL
+
+        WHERE p.deleted_at IS NULL
+          AND p.status = 1
+          AND (
+              p.creator_id = #{userId}
+              OR pp.id IS NOT NULL
+          )
+          AND p.start_date &lt;= #{todayEnd}
+          AND (p.end_date >= #{todayStart} OR p.end_date IS NULL)
+
+        ORDER BY p.create_time DESC
+    </select>
+
+
+    <!-- 分页查询广场公开打卡项目 -->
+    <!-- 补充新字段映射 -->
+    <select id="selectPublicCheckinProjects" resultType="org.example.checkin.model.vo.CheckinPublicVO">
+        SELECT
+        p.id AS projectId,
+        p.uuid,
+        p.title,
+        p.category,
+        p.description,
+        p.icon_key AS iconKey,
+        p.color_key AS colorKey,
+        p.cover_url AS coverUrl,
+        p.creator_id AS creatorId,
+        u.nickname AS creatorName,
+        COUNT(DISTINCT r.user_id) AS joinCount,
+        p.like_count AS likeCount,
+        IF(pl.id IS NOT NULL, 1, 0) AS isLiked,
+        p.total_checkins AS totalCheckins,
+        p.create_time AS createTime,
+        p.start_date AS startDate,
+        p.end_date AS endDate
+        FROM checkin_project p
+        LEFT JOIN user u ON p.creator_id = u.id
+        LEFT JOIN (
+        SELECT DISTINCT project_id, user_id
+        FROM checkin_record
+        WHERE status = 1 AND deleted_at IS NULL
+        ) r ON p.id = r.project_id
+        LEFT JOIN project_like pl ON p.id = pl.project_id AND pl.user_id = #{dto.userId}
+        WHERE p.status = 1
+        AND p.deleted_at IS NULL
+        AND p.is_public = 1
+        <if test="dto.category != null and dto.category != 0">
+            AND p.category = #{dto.category}
+        </if>
+        GROUP BY p.id, p.uuid, p.title, p.category, p.description, p.icon_key, p.color_key, p.cover_url, p.creator_id, u.nickname, p.create_time, p.start_date, p.end_date, p.like_count, p.total_checkins, pl.id
+        ORDER BY
+        <choose>
+            <when test="dto.sortType == 1">joinCount DESC</when>
+            <when test="dto.sortType == 2">p.create_time DESC</when>
+            <otherwise>joinCount DESC</otherwise>
+        </choose>
+    </select>
+
+    <!--
+      分页查询我的打卡项目（自己创建 + 参加他人）
+      核心修改：简化进度计算，补充新字段映射
+    -->
+    <select id="selectMyCheckinProjects" resultType="org.example.checkin.model.vo.CheckinMyVO">
+        SELECT
+        p.id AS projectId,
+        p.uuid,
+        p.title,
+        p.category,
+        p.status,
+        p.icon_key AS iconKey,
+        p.color_key AS colorKey,
+        p.frequency,
+        p.weekly_times AS weeklyTimes,
+        p.description,
+
+        -- 项目来源：1-自己创建，2-参加他人
+        CASE WHEN p.creator_id = #{dto.userId} THEN 1 ELSE 2 END AS source,
+        p.creator_id AS creatorId,
+        u.nickname AS creatorName,
+        p.start_date AS startDate,
+        p.end_date AS endDate,
+
+        -- 统计冗余字段
+        pp.current_streak AS currentStreak,
+        p.total_checkins AS totalCheckins,
+
+        -- 今日是否已打卡
+        IF(rc_today.checkin_time IS NOT NULL, 1, 0) AS isCheckedToday,
+
+        -- ✅ 简化：是否已完成（打卡了就是100%）
+        IF(rc_today.checkin_time IS NOT NULL, 1, 0) AS completed,
+
+        -- 总打卡次数 (历史所有记录)
+        COUNT(r_all.id) AS totalCheckinCountHist
+
+        FROM checkin_project p
+        LEFT JOIN user u ON p.creator_id = u.id
+
+        LEFT JOIN checkin_record r_all
+        ON p.id = r_all.project_id
+        AND r_all.user_id = #{dto.userId}
+        AND r_all.status = 1
+        AND r_all.deleted_at IS NULL
+
+        LEFT JOIN project_participant pp
+        ON p.id = pp.project_id
+        AND pp.user_id = #{dto.userId}
+        AND pp.status = 1
+        AND pp.deleted_at IS NULL
+
+        LEFT JOIN (
+        SELECT project_id, checkin_value, checkin_time
+        FROM checkin_record
+        WHERE user_id = #{dto.userId}
+        AND checkin_time BETWEEN #{todayStart} AND #{todayEnd}
+        AND status = 1
+        AND deleted_at IS NULL
+        ) rc_today ON p.id = rc_today.project_id
+
+        WHERE p.deleted_at IS NULL
+        AND (
+        p.creator_id = #{dto.userId}
+        OR pp.id IS NOT NULL
+        )
+        <choose>
+            <when test="dto.type == 1">
+                AND p.creator_id = #{dto.userId}
+            </when>
+            <when test="dto.type == 2">
+                AND pp.id IS NOT NULL
+            </when>
+        </choose>
+
+        GROUP BY p.id, p.uuid, p.title, p.category, p.status, p.icon_key, p.color_key, p.frequency, p.weekly_times, p.description, p.creator_id, u.nickname, p.start_date, p.end_date, pp.current_streak, p.total_checkins, rc_today.checkin_value, rc_today.checkin_time
+        ORDER BY p.create_time DESC
+    </select>
+
+</mapper>
